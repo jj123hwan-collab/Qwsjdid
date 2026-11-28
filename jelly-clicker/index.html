@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0b0416" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="보라 젤리 연구소" />
+<meta name="format-detection" content="telephone=no" />
+<title>보라 젤리 연구소 · 클리커 타이쿤</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;margin:0;padding:0;}
+  body{
+    background:#08030f;
+    color:#f0e6ff;
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","AppleSDGothicNeo","Helvetica Neue",system-ui,sans-serif;
+    overflow:hidden;
+    overscroll-behavior:none;
+    touch-action:manipulation;
+    -webkit-user-select:none;user-select:none;
+    -webkit-text-size-adjust:100%;
+    text-size-adjust:100%;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ── 배경 ── */
+  #bg{position:fixed;inset:0;overflow:hidden;z-index:0;
+    background:radial-gradient(120% 80% at 50% -10%,#2a0f4d 0%,#160828 45%,#08030f 100%);}
+  .blob{position:absolute;border-radius:50%;filter:blur(44px);opacity:.5;animation:drift 18s ease-in-out infinite;}
+  .b1{width:62vw;height:62vw;left:-22vw;top:-12vw;background:radial-gradient(circle,#7b2ff7,transparent 70%);}
+  .b2{width:72vw;height:72vw;right:-26vw;top:18vh;background:radial-gradient(circle,#ff3fb0,transparent 70%);opacity:.3;animation-delay:-6s;}
+  .b3{width:62vw;height:62vw;left:-14vw;bottom:-18vh;background:radial-gradient(circle,#2ff0d0,transparent 70%);opacity:.18;animation-delay:-11s;}
+  @keyframes drift{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(6vw,-4vh,0) scale(1.12)}}
+
+  /* ── 레이아웃 ── */
+  #app{
+    position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;
+    padding-top:env(safe-area-inset-top);
+    padding-left:env(safe-area-inset-left);
+    padding-right:env(safe-area-inset-right);
+  }
+
+  /* ── 상단 HUD ── */
+  #hud{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px 2px;}
+  .hud-main{display:flex;flex-direction:column;gap:1px;min-width:0;}
+  .jelly-total{display:flex;align-items:baseline;gap:5px;font-variant-numeric:tabular-nums;transition:transform .12s;}
+  .jelly-total .icon{font-size:20px;filter:drop-shadow(0 0 10px rgba(255,107,214,.7));}
+  #jellyVal{
+    font-size:clamp(24px,7.4vw,32px);font-weight:900;letter-spacing:-.8px;line-height:1.05;
+    background:linear-gradient(180deg,#ffffff 0%,#e8c6ff 45%,#b06bff 100%);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+    filter:drop-shadow(0 0 14px rgba(176,107,255,.45));
+    display:inline-block;
+  }
+  .jelly-total.bump{animation:bump .18s ease-out;}
+  @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+  .hud-sub{display:flex;align-items:center;gap:7px;font-size:11.5px;color:#b6a3d8;font-weight:600;}
+  .hud-sub b{color:#e9dcff;font-weight:800;font-variant-numeric:tabular-nums;}
+  .pill{padding:1px 7px;border-radius:999px;background:rgba(255,215,107,.14);color:#ffd76b;
+    box-shadow:0 0 0 1px rgba(255,215,107,.28) inset;font-weight:800;font-size:11px;}
+  #gear{
+    flex:0 0 auto;width:38px;height:38px;border-radius:13px;border:1px solid rgba(217,168,255,.2);
+    background:rgba(255,255,255,.06);color:#e9dcff;font-size:18px;display:grid;place-items:center;
+    transition:transform .12s,background .2s;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  }
+  #gear:active{transform:scale(.92);background:rgba(176,107,255,.28);}
+
+  /* ── 무대 ── */
+  #stage{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:10px;padding:4px 18px 8px;}
+  #stage::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:3;opacity:0;
+    transition:opacity .3s;background:radial-gradient(70% 62% at 50% 50%,rgba(255,60,160,.26),transparent 76%);}
+  body.fever #stage::after{opacity:1;animation:feverPulse .7s ease-in-out infinite alternate;}
+  @keyframes feverPulse{from{opacity:.45}to{opacity:1}}
+
+  #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;}
+
+  #orbWrap{position:relative;z-index:5;display:grid;place-items:center;touch-action:none;
+    animation:breathe 3.8s ease-in-out infinite;padding:14px;}
+  @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.022,.982)}}
+
+  #orb{
+    position:relative;width:clamp(126px,min(48vw,29vh),224px);aspect-ratio:1/1;border-radius:50%;cursor:pointer;
+    background:radial-gradient(64% 58% at 34% 26%,#fbefff 0%,#e2bdff 16%,#b46bff 40%,#8a3ce0 62%,#5a1fa8 84%,#3a0f6e 100%);
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,.28) inset,
+      0 -18px 42px rgba(96,20,170,.55) inset,
+      0 -3px 8px rgba(255,255,255,.25) inset,
+      0 16px 46px rgba(140,60,255,.42),
+      0 0 86px rgba(180,90,255,.34);
+    transform-origin:50% 62%;will-change:transform;
+  }
+  #orb::after{content:'';position:absolute;left:8%;right:8%;bottom:-6%;height:18%;border-radius:50%;
+    background:radial-gradient(50% 100% at 50% 0%,rgba(120,40,220,.42),transparent 72%);filter:blur(6px);z-index:-1;}
+  #orb.pop{animation:pop .28s cubic-bezier(.22,1.5,.42,1);}
+  @keyframes pop{
+    0%{transform:scale(1,1)}
+    22%{transform:scale(1.16,.84)}
+    55%{transform:scale(.93,1.09)}
+    78%{transform:scale(1.04,.97)}
+    100%{transform:scale(1,1)}
+  }
+  #orb .shine{position:absolute;left:14%;top:9%;width:38%;height:28%;border-radius:50%;
+    background:radial-gradient(closest-side,rgba(255,255,255,.92),rgba(255,255,255,0) 78%);
+    filter:blur(2px);transform:rotate(-18deg);opacity:.85;}
+  #orb .gloss{position:absolute;left:20%;top:56%;width:22%;height:13%;border-radius:50%;
+    background:radial-gradient(closest-side,rgba(255,255,255,.35),transparent 75%);filter:blur(3px);}
+
+  /* 얼굴 */
+  .face{position:absolute;inset:0;}
+  .eye{position:absolute;top:39%;width:12%;height:15%;background:#2b0b4d;border-radius:50%;
+    box-shadow:0 2px 4px rgba(0,0,0,.25) inset;animation:blink 5.2s infinite;}
+  .eye::after{content:'';position:absolute;left:18%;top:12%;width:42%;height:38%;border-radius:50%;
+    background:rgba(255,255,255,.92);}
+  .e1{left:30%;}
+  .e2{right:30%;}
+  @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+  .mouth{position:absolute;left:50%;top:57%;width:13%;height:8%;margin-left:-6.5%;
+    border-bottom:3px solid #2b0b4d;border-radius:0 0 60% 60%;}
+  .blush{position:absolute;top:52%;width:13%;height:8%;border-radius:50%;
+    background:radial-gradient(closest-side,rgba(255,120,200,.55),transparent 76%);}
+  .bl1{left:13%;}
+  .bl2{right:13%;}
+
+  #orbRing{position:absolute;inset:-6%;border-radius:50%;border:1.5px dashed rgba(217,168,255,.3);
+    animation:spin 22s linear infinite;pointer-events:none;}
+  #orbRing::before{content:'';position:absolute;left:50%;top:-4px;width:8px;height:8px;margin-left:-4px;
+    border-radius:50%;background:#ff6bd6;box-shadow:0 0 12px 3px rgba(255,107,214,.7);}
+  #orbRing::after{content:'';position:absolute;left:50%;bottom:-4px;width:6px;height:6px;margin-left:-3px;
+    border-radius:50%;background:#6bffd6;box-shadow:0 0 12px 3px rgba(107,255,214,.6);}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* 떠오르는 숫자 */
+  #floats{position:absolute;inset:0;pointer-events:none;z-index:7;overflow:visible;}
+  .float{
+    position:absolute;font-size:17px;font-weight:900;letter-spacing:-.4px;white-space:nowrap;
+    color:#fff;text-shadow:0 0 10px rgba(176,107,255,.95),0 2px 6px rgba(0,0,0,.7);
+    animation:floatUp .92s cubic-bezier(.16,.7,.4,1) forwards;will-change:transform,opacity;
+  }
+  .float.hot{color:#ffe6a8;font-size:20px;text-shadow:0 0 12px rgba(255,120,60,.95),0 2px 8px rgba(0,0,0,.75);}
+  .float.crit{font-size:23px;}
+  @keyframes floatUp{
+    0%{opacity:0;transform:translate(-50%,-40%) scale(.6)}
+    22%{opacity:1;transform:translate(-50%,-72%) scale(1.12)}
+    100%{opacity:0;transform:translate(-50%,-230%) scale(.92)}
+  }
+
+  /* 게이지 */
+  #gauge{width:min(100%,330px);display:flex;flex-direction:column;gap:6px;z-index:6;}
+  #comboBox{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;
+    color:#b6a3d8;padding:0 4px;min-height:14px;}
+  #comboTxt{color:#c9b6ea;transition:color .2s;}
+  #comboTxt.hot{color:#ffd76b;text-shadow:0 0 10px rgba(255,215,107,.6);}
+  #comboHint{color:#7d6b9c;font-weight:600;}
+  .bar{position:relative;height:22px;border-radius:999px;background:rgba(255,255,255,.07);
+    border:1px solid rgba(217,168,255,.18);overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.35) inset;}
+  #feverFill{height:100%;width:0%;border-radius:999px;
+    background:linear-gradient(90deg,#5b2ff5,#a35cff,#ff6bd6);
+    box-shadow:0 0 16px rgba(255,107,214,.55);transition:width .1s linear;}
+  body.fever #feverFill{background:linear-gradient(90deg,#ffd76b,#ff6bd6,#ff3f8e);
+    box-shadow:0 0 22px rgba(255,140,90,.85);animation:feverBar .5s ease-in-out infinite alternate;}
+  @keyframes feverBar{from{filter:brightness(1)}to{filter:brightness(1.35)}}
+  #feverTxt{position:absolute;inset:0;display:grid;place-items:center;font-size:10.5px;font-weight:800;
+    letter-spacing:.4px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.8);}
+
+  #hint{font-size:11px;color:#8b79ab;font-weight:700;letter-spacing:.2px;transition:opacity .5s;z-index:6;}
+  #hint.gone{opacity:0;}
+
+  /* ── 하단 시트 ── */
+  #sheet{
+    flex:0 0 auto;height:44vh;min-height:232px;max-height:560px;display:flex;flex-direction:column;
+    position:relative;z-index:8;
+    background:linear-gradient(180deg,rgba(34,15,58,.94),rgba(13,6,24,.97));
+    border-top:1px solid rgba(217,168,255,.18);
+    border-radius:22px 22px 0 0;
+    box-shadow:0 -14px 44px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.03) inset;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+
+  #tabs{display:flex;gap:4px;padding:8px 10px 4px;flex:0 0 auto;}
+  .tab{flex:1;border:0;background:transparent;color:#a08bc0;font-family:inherit;font-size:11.5px;font-weight:800;
+    padding:8px 2px;border-radius:12px;letter-spacing:-.2px;transition:background .18s,color .18s,box-shadow .18s,transform .1s;}
+  .tab:active{transform:scale(.96);}
+  .tab.active{background:rgba(176,107,255,.22);color:#f6ecff;
+    box-shadow:0 0 0 1px rgba(217,168,255,.34) inset,0 0 18px rgba(176,107,255,.22);}
+
+  #qtyBar{display:flex;align-items:center;gap:6px;padding:2px 12px 6px;flex:0 0 auto;}
+  #qtyBar.hidden{display:none;}
+  .qty-label{font-size:10.5px;color:#8b79ab;font-weight:700;margin-right:auto;}
+  .qbtn{border:1px solid rgba(217,168,255,.18);background:rgba(255,255,255,.05);color:#b6a3d8;
+    font-family:inherit;font-size:11px;font-weight:800;padding:5px 11px;border-radius:999px;transition:.15s;}
+  .qbtn.on{background:linear-gradient(135deg,rgba(176,107,255,.45),rgba(255,107,214,.35));color:#fff;
+    border-color:rgba(255,107,214,.5);box-shadow:0 0 14px rgba(176,107,255,.35);}
+
+  #listWrap{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    overscroll-behavior:contain;padding:0 10px 18px;}
+  #list{display:flex;flex-direction:column;gap:8px;}
+
+  .row{
+    display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+    border:1px solid rgba(217,168,255,.12);background:rgba(255,255,255,.045);
+    border-radius:14px;padding:9px 11px;color:inherit;font-family:inherit;
+    transition:transform .1s,background .2s,border-color .2s,box-shadow .2s;touch-action:manipulation;
+  }
+  .row:active{transform:scale(.985);}
+  .row.can{border-color:rgba(255,107,214,.45);
+    background:linear-gradient(95deg,rgba(176,107,255,.2),rgba(255,107,214,.1));
+    box-shadow:0 0 18px rgba(176,107,255,.16);}
+  .row.off{opacity:.55;}
+  .row.flash{animation:flash .35s ease-out;}
+  @keyframes flash{0%{box-shadow:0 0 0 0 rgba(255,107,214,.85),0 0 30px rgba(255,107,214,.6)}100%{box-shadow:0 0 0 14px rgba(255,107,214,0)}}
+  .ico{width:38px;height:38px;flex:0 0 auto;display:grid;place-items:center;font-size:20px;border-radius:12px;
+    background:rgba(255,255,255,.07);box-shadow:0 0 0 1px rgba(255,255,255,.07) inset;}
+  .row.can .ico{background:rgba(255,107,214,.16);}
+  .mid{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;}
+  .nm{font-size:13.5px;font-weight:800;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .sub{font-size:10.5px;color:#b09ccc;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .sub b{color:#d9c6f5;font-weight:800;}
+  .lvl{font-size:9.5px;font-weight:800;color:#ffd76b;background:rgba(255,215,107,.13);
+    padding:0 5px;border-radius:5px;margin-left:4px;}
+  .buy{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:1px;min-width:72px;}
+  .price{font-size:13px;font-weight:900;font-variant-numeric:tabular-nums;color:#ffd76b;letter-spacing:-.3px;}
+  .row.can .price{color:#ffe9a8;text-shadow:0 0 10px rgba(255,215,107,.5);}
+  .row.off .price{color:#8f7fa8;}
+  .amt{font-size:9.5px;color:#9d8bbb;font-weight:700;}
+  .row .lock-txt{font-size:10px;color:#8b79ab;font-weight:700;}
+
+  /* 환생 탭 */
+  .pcard{border:1px solid rgba(255,215,107,.22);border-radius:16px;padding:14px;
+    background:linear-gradient(160deg,rgba(255,215,107,.1),rgba(176,107,255,.12));}
+  .ptitle{font-size:14px;font-weight:900;color:#ffe9a8;letter-spacing:-.3px;}
+  .pdesc{font-size:11.5px;color:#c3b1de;line-height:1.55;margin:8px 0 0;font-weight:600;}
+  .pdesc b{color:#f4e9ff;font-weight:900;}
+  .pbar{height:9px;border-radius:999px;background:rgba(255,255,255,.09);overflow:hidden;margin:10px 0 0;}
+  .pbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ffd76b,#ff6bd6);
+    box-shadow:0 0 12px rgba(255,180,90,.6);transition:width .3s;}
+  .pbtn{width:100%;margin-top:12px;border:0;border-radius:13px;padding:13px;font-family:inherit;
+    font-size:13.5px;font-weight:900;color:#2a0a44;background:linear-gradient(135deg,#ffe08a,#ffa8e0);
+    box-shadow:0 8px 26px rgba(255,150,200,.32);transition:transform .12s,opacity .2s;}
+  .pbtn:active{transform:scale(.97);}
+  .pbtn:disabled{opacity:.4;box-shadow:none;}
+  .pnote{font-size:10.5px;color:#8b79ab;line-height:1.5;padding:2px 4px;font-weight:600;}
+  .pstat{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .pstat div{background:rgba(255,255,255,.045);border:1px solid rgba(217,168,255,.1);border-radius:12px;
+    padding:9px 11px;display:flex;flex-direction:column;gap:2px;}
+  .pstat span{font-size:10px;color:#8b79ab;font-weight:700;}
+  .pstat b{font-size:13px;font-weight:900;color:#e9dcff;font-variant-numeric:tabular-nums;}
+
+  /* 업적 탭 */
+  .achgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .badge{border:1px solid rgba(217,168,255,.1);background:rgba(255,255,255,.035);border-radius:14px;
+    padding:9px 10px;display:flex;gap:8px;align-items:center;min-height:56px;transition:.25s;}
+  .badge .e{font-size:19px;filter:grayscale(1);opacity:.35;flex:0 0 auto;}
+  .badge .txt{display:flex;flex-direction:column;gap:1px;min-width:0;}
+  .badge .bn{font-size:11.5px;font-weight:800;color:#8b79ab;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .badge .bd{font-size:9.5px;color:#6f5e8c;font-weight:600;line-height:1.35;}
+  .badge.on{border-color:rgba(255,215,107,.42);
+    background:linear-gradient(140deg,rgba(255,215,107,.14),rgba(176,107,255,.1));
+    box-shadow:0 0 16px rgba(255,215,107,.12);}
+  .badge.on .e{filter:none;opacity:1;transform:scale(1.05);}
+  .badge.on .bn{color:#ffe9a8;}
+  .badge.on .bd{color:#c4b2e0;}
+  .achhead{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;
+    color:#b09ccc;padding:2px 4px;}
+  .achhead b{color:#ffd76b;}
+
+  /* 토스트 */
+  #toasts{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 6px);z-index:60;
+    display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;padding:0 12px;}
+  .toast{display:flex;align-items:center;gap:7px;max-width:94vw;
+    background:linear-gradient(100deg,rgba(255,215,107,.96),rgba(255,130,210,.96));
+    color:#26073f;font-weight:900;font-size:12.5px;letter-spacing:-.2px;
+    padding:9px 15px;border-radius:999px;box-shadow:0 10px 34px rgba(255,107,214,.45);
+    animation:toastIn .32s cubic-bezier(.2,1.4,.4,1),toastOut .35s ease-in 2.15s forwards;}
+  @keyframes toastIn{from{opacity:0;transform:translateY(-18px) scale(.9)}to{opacity:1;transform:none}}
+  @keyframes toastOut{to{opacity:0;transform:translateY(-14px) scale(.94)}}
+
+  /* 모달 */
+  #modal{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:22px;
+    background:rgba(6,2,12,.74);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);}
+  #modal.hidden{display:none;}
+  .card{width:100%;max-width:350px;background:linear-gradient(180deg,#251140,#140826);
+    border:1px solid rgba(217,168,255,.24);border-radius:20px;padding:18px;
+    box-shadow:0 26px 70px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.04) inset;
+    animation:popIn .22s ease-out;}
+  @keyframes popIn{from{opacity:0;transform:scale(.92) translateY(8px)}to{opacity:1;transform:none}}
+  .card h2{margin:0 0 10px;font-size:16px;font-weight:900;letter-spacing:-.3px;color:#f6ecff;}
+  #modalBody{font-size:12.5px;color:#c3b1de;line-height:1.6;font-weight:600;}
+  #modalBody b{color:#f4e9ff;font-weight:900;}
+  .dim{color:#8b79ab;font-size:11px;}
+  .rowline{display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:9px 0;border-bottom:1px solid rgba(217,168,255,.1);font-size:12.5px;}
+  .rowline:last-of-type{border-bottom:0;}
+  .rowline b{color:#ffd76b;font-weight:900;font-variant-numeric:tabular-nums;}
+  .mnote{font-size:10.5px;color:#8b79ab;line-height:1.55;margin:12px 0 0;font-weight:600;}
+  .switch{border:1px solid rgba(217,168,255,.22);background:rgba(255,255,255,.06);color:#b09ccc;
+    font-family:inherit;font-size:11.5px;font-weight:800;padding:6px 14px;border-radius:999px;}
+  .switch.on{background:linear-gradient(135deg,#b06bff,#ff6bd6);color:#fff;border-color:transparent;
+    box-shadow:0 0 16px rgba(176,107,255,.45);}
+  #modalBtns{display:flex;gap:8px;margin-top:16px;}
+  .mbtn{flex:1;border:0;border-radius:13px;padding:12px;font-family:inherit;font-weight:900;
+    font-size:13px;background:rgba(255,255,255,.1);color:#e9dcff;transition:transform .12s;}
+  .mbtn:active{transform:scale(.97);}
+  .mbtn.primary{background:linear-gradient(135deg,#b06bff,#ff6bd6);color:#fff;
+    box-shadow:0 8px 26px rgba(176,107,255,.42);}
+  .mbtn.danger{background:rgba(255,80,120,.16);color:#ff9ab5;box-shadow:0 0 0 1px rgba(255,80,120,.4) inset;}
+
+  /* 아주 작은 화면 보정 */
+  @media (max-height:660px){
+    #sheet{height:46vh;min-height:210px;}
+    #orb{width:clamp(110px,min(44vw,26vh),180px);}
+    #orbWrap{padding:8px;}
+    #hint{display:none;}
+  }
+  @media (min-width:700px){
+    #app{max-width:560px;margin:0 auto;}
+  }
+</style>
+</head>
+<body>
+<div id="bg"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
+
+<div id="app">
+  <header id="hud">
+    <div class="hud-main">
+      <div class="jelly-total" id="jellyBox">
+        <span class="icon">🍮</span><span id="jellyVal">0</span>
+      </div>
+      <div class="hud-sub">
+        <span>초당 <b id="cpsVal">0</b></span>
+        <span class="pill" id="multVal">x1</span>
+      </div>
+    </div>
+    <button id="gear" aria-label="설정">⚙️</button>
+  </header>
+
+  <main id="stage">
+    <canvas id="fx"></canvas>
+
+    <div id="orbWrap">
+      <div id="orbRing"></div>
+      <div id="orb" role="button" tabindex="0" aria-label="젤리 탭하기">
+        <div class="shine"></div>
+        <div class="gloss"></div>
+        <div class="face">
+          <span class="eye e1"></span>
+          <span class="eye e2"></span>
+          <span class="blush bl1"></span>
+          <span class="blush bl2"></span>
+          <span class="mouth"></span>
+        </div>
+      </div>
+    </div>
+
+    <div id="floats"></div>
+
+    <div id="gauge">
+      <div id="comboBox">
+        <span id="comboTxt">콤보 x1.00</span>
+        <span id="comboHint">연타할수록 강해져요</span>
+      </div>
+      <div class="bar">
+        <div id="feverFill"></div>
+        <span id="feverTxt">피버 게이지 0%</span>
+      </div>
+    </div>
+
+    <div id="hint">젤리를 콕콕 눌러 채취!</div>
+  </main>
+
+  <section id="sheet">
+    <nav id="tabs">
+      <button class="tab active" data-tab="fac">🧪 설비</button>
+      <button class="tab" data-tab="up">👆 강화</button>
+      <button class="tab" data-tab="pres">🌀 환생</button>
+      <button class="tab" data-tab="ach">🏆 업적</button>
+    </nav>
+    <div id="qtyBar">
+      <span class="qty-label">구매 수량</span>
+      <button class="qbtn on" data-q="1">x1</button>
+      <button class="qbtn" data-q="10">x10</button>
+      <button class="qbtn" data-q="max">MAX</button>
+    </div>
+    <div id="listWrap"><div id="list"></div></div>
+  </section>
+</div>
+
+<div id="toasts"></div>
+
+<div id="modal" class="hidden" aria-hidden="true">
+  <div class="card">
+    <h2 id="modalTitle"></h2>
+    <div id="modalBody"></div>
+    <div id="modalBtns"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ══════════════════ 설정값 ══════════════════ */
+  var SAVE_KEY = 'purpleJellyLab.v1';
+  var FEVER_MS = 8000;          /* 피버 지속 시간 */
+  var FEVER_MULT = 3;           /* 피버 배율 */
+  var PRESTIGE_REQ = 1e6;       /* 환생 최소 요구량 */
+  var SAVE_EVERY_MS = 3000;
+  var COMBO_WINDOW = 1200;      /* 콤보 유지 시간(ms) */
+
+  /* ══════════════════ 데이터 ══════════════════ */
+  var FACILITIES = [
+    { id: 'tube',    name: '젤리 시험관',  emoji: '🧪', cost: 15,      growth: 1.15, cps: 0.5,   desc: '흔들면 새끼 젤리가 자라요' },
+    { id: 'mouse',   name: '젤리 쥐',      emoji: '🐭', cost: 120,     growth: 1.15, cps: 4,     desc: '복도를 달리며 젤리를 물어와요' },
+    { id: 'beaker',  name: '비커 배양조',  emoji: '⚗️', cost: 1300,    growth: 1.15, cps: 35,    desc: '보라 액체에서 젤리가 피어나요' },
+    { id: 'robot',   name: '배양 로봇',    emoji: '🤖', cost: 14000,   growth: 1.15, cps: 280,   desc: '쉬지 않고 젤리를 길러요' },
+    { id: 'factory', name: '젤리 공장',    emoji: '🏭', cost: 150000,  growth: 1.15, cps: 2200,  desc: '컨베이어 위로 젤리가 흘러가요' },
+    { id: 'portal',  name: '차원 배양기',  emoji: '🌌', cost: 2000000, growth: 1.16, cps: 18000, desc: '다른 차원에서 젤리를 끌어와요' }
+  ];
+
+  var UPGRADES = [
+    { id: 'tap1', name: '촉촉한 손끝', emoji: '👆', cost: 15,   growth: 1.5, desc: '탭마다 +1 젤리',  max: 200 },
+    { id: 'tap2', name: '젤리 글러브', emoji: '🧤', cost: 400,  growth: 1.6, desc: '탭마다 +6 젤리',  max: 200, req: { id: 'tap1', lvl: 5 } },
+    { id: 'syn',  name: '공명 촉매',   emoji: '✨', cost: 8000, growth: 1.9, desc: '탭이 초당 생산량의 5%를 더 채취', max: 20, req: { id: 'tap1', lvl: 10 } }
+  ];
+
+  var ACHIEVEMENTS = [
+    { id: 'tap1',    name: '첫 채취',      emoji: '🍮', desc: '젤리를 처음 탭했어요',        test: function (s) { return s.taps >= 1; } },
+    { id: 'tap100',  name: '손가락 예열',  emoji: '👆', desc: '젤리를 100번 탭',            test: function (s) { return s.taps >= 100; } },
+    { id: 'tap1000', name: '연타 장인',    emoji: '⚡', desc: '젤리를 1,000번 탭',          test: function (s) { return s.taps >= 1000; } },
+    { id: 'tap10000',name: '젤리 광신도',  emoji: '🔥', desc: '젤리를 10,000번 탭',         test: function (s) { return s.taps >= 10000; } },
+    { id: 'j100',    name: '첫 한 모금',   emoji: '🥄', desc: '젤리 100개 획득',            test: function (s) { return s.lifetime >= 100; } },
+    { id: 'j10k',    name: '연구원 입문',  emoji: '🔬', desc: '젤리 10,000개 획득',         test: function (s) { return s.lifetime >= 1e4; } },
+    { id: 'j1m',     name: '수석 연구원',  emoji: '🏅', desc: '젤리 1,000,000개 획득',      test: function (s) { return s.lifetime >= 1e6; } },
+    { id: 'j1b',     name: '젤리 신',      emoji: '👑', desc: '젤리 1,000,000,000개 획득',  test: function (s) { return s.lifetime >= 1e9; } },
+    { id: 'fever',   name: '피버 타임!',   emoji: '🌡️', desc: '첫 피버 타임 발동',          test: function (s) { return s.feverCount >= 1; } },
+    { id: 'combo30', name: '콤보 30',      emoji: '🎯', desc: '콤보 30 달성',               test: function (s) { return s.bestCombo >= 30; } },
+    { id: 'fac10',   name: '설비 투자',    emoji: '🧰', desc: '설비 10개 보유',             test: function (s) { return totalFacs(s) >= 10; } },
+    { id: 'facall',  name: '풀 라인업',    emoji: '🏛️', desc: '6종 설비 모두 1개 이상',     test: function (s) { return FACILITIES.every(function (f) { return (s.facs[f.id] || 0) >= 1; }); } },
+    { id: 'prestige',name: '새로운 시작',  emoji: '🌀', desc: '첫 환생 성공',               test: function (s) { return s.prestiges >= 1; } },
+    { id: 'research',name: '연구 박사',    emoji: '🎓', desc: '연구 포인트 10개 보유',      test: function (s) { return s.research >= 10; } }
+  ];
+
+  /* ══════════════════ 상태 ══════════════════ */
+  function defaults() {
+    var up = {};
+    UPGRADES.forEach(function (u) { up[u.id] = 0; });
+    var facs = {};
+    FACILITIES.forEach(function (f) { facs[f.id] = 0; });
+    return {
+      v: 1,
+      jelly: 0,
+      runEarned: 0,     /* 이번 런에서 획득 */
+      lifetime: 0,      /* 전체 누적 */
+      taps: 0,
+      bestCombo: 0,
+      feverCount: 0,
+      prestiges: 0,
+      research: 0,
+      up: up,
+      facs: facs,
+      ach: [],
+      sound: true,
+      fever: 0,
+      lastSave: Date.now()
+    };
+  }
+
+  var state = defaults();
+  var combo = 0;
+  var lastTapAt = -1e9;
+  var feverEnd = 0;
+  var qty = 1;
+  var currentTab = 'fac';
+
+  /* ══════════════════ DOM ══════════════════ */
+  function $(id) { return document.getElementById(id); }
+
+  var elJellyVal = $('jellyVal');
+  var elJellyBox = $('jellyBox');
+  var elCpsVal = $('cpsVal');
+  var elMultVal = $('multVal');
+  var orb = $('orb');
+  var orbWrap = $('orbWrap');
+  var stage = $('stage');
+  var floatsEl = $('floats');
+  var canvas = $('fx');
+  var feverFill = $('feverFill');
+  var feverTxt = $('feverTxt');
+  var comboTxt = $('comboTxt');
+  var comboHint = $('comboHint');
+  var listEl = $('list');
+  var listWrap = $('listWrap');
+  var qtyBar = $('qtyBar');
+  var hintEl = $('hint');
+  var toastsEl = $('toasts');
+  var modalEl = $('modal');
+  var modalTitle = $('modalTitle');
+  var modalBody = $('modalBody');
+  var modalBtns = $('modalBtns');
+
+  /* ══════════════════ 숫자 포맷 ══════════════════ */
+  var UNITS = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc', 'Ud', 'Dd', 'Td', 'Qd'];
+
+  function fmt(n) {
+    if (typeof n !== 'number' || !isFinite(n)) { return '0'; }
+    if (n < 0) { return '-' + fmt(-n); }
+    if (n === 0) { return '0'; }
+    if (n < 1000) {
+      if (n < 10) { return String(Math.round(n * 100) / 100); }
+      if (n < 100) { return String(Math.round(n * 10) / 10); }
+      return String(Math.floor(n));
+    }
+    var i = 0;
+    var v = n;
+    while (v >= 1000 && i < UNITS.length - 1) { v /= 1000; i++; }
+    if (v >= 1000) {
+      return n.toExponential(2).replace('e+', 'e');
+    }
+    var s = v.toFixed(v < 10 ? 2 : (v < 100 ? 1 : 0));
+    if (s.indexOf('.') >= 0) { s = s.replace(/0+$/, '').replace(/\.$/, ''); }
+    return s + UNITS[i];
+  }
+
+  function fmtMult(v) {
+    var s = v.toFixed(2);
+    if (s.indexOf('.') >= 0) { s = s.replace(/0+$/, '').replace(/\.$/, ''); }
+    return 'x' + s;
+  }
+
+  /* ══════════════════ 계산 ══════════════════ */
+  function facCount(id) { return state.facs[id] || 0; }
+
+  function totalFacs(s) {
+    var n = 0;
+    for (var i = 0; i < FACILITIES.length; i++) { n += (s.facs[FACILITIES[i].id] || 0); }
+    return n;
+  }
+
+  function rawCps() {
+    var sum = 0;
+    for (var i = 0; i < FACILITIES.length; i++) {
+      sum += facCount(FACILITIES[i].id) * FACILITIES[i].cps;
+    }
+    return sum;
+  }
+
+  function mult() {
+    return (1 + state.research * 0.15) * (1 + state.ach.length * 0.02);
+  }
+
+  function feverOn() {
+    return feverEnd > 0 && performance.now() < feverEnd;
+  }
+
+  function cps() {
+    return rawCps() * mult() * (feverOn() ? FEVER_MULT : 1);
+  }
+
+  function comboMult() {
+    return 1 + Math.min(combo, 50) * 0.02;
+  }
+
+  function baseTap() {
+    return 1 + state.up.tap1 * 1 + state.up.tap2 * 6 + rawCps() * 0.05 * state.up.syn;
+  }
+
+  function tapGain() {
+    return baseTap() * mult() * comboMult() * (feverOn() ? FEVER_MULT : 1);
+  }
+
+  function costOne(base, growth, owned) {
+    return Math.floor(base * Math.pow(growth, owned));
+  }
+
+  function costMany(base, growth, owned, k) {
+    if (k <= 0) { return 0; }
+    if (growth <= 1) { return Math.floor(base * k); }
+    var unit = base * Math.pow(growth, owned);
+    var total = unit * (Math.pow(growth, k) - 1) / (growth - 1);
+    if (!isFinite(total)) { return Infinity; }
+    return Math.floor(total);
+  }
+
+  function maxAfford(base, growth, owned, money) {
+    if (growth <= 1) { return Math.floor(money / base); }
+    var unit = base * Math.pow(growth, owned);
+    if (!isFinite(unit) || unit <= 0) { return 0; }
+    var ratio = money * (growth - 1) / unit + 1;
+    if (ratio <= 1) { return 0; }
+    var k = Math.floor(Math.log(ratio) / Math.log(growth));
+    if (!isFinite(k) || k < 0) { k = 0; }
+    if (k > 5000) { k = 5000; }
+    while (k > 0 && costMany(base, growth, owned, k) > money) { k--; }
+    while (k < 5000 && costMany(base, growth, owned, k + 1) <= money) { k++; }
+    return k;
+  }
+
+  function prestigeGain() {
+    var g = Math.floor(2 * Math.sqrt(Math.max(0, state.runEarned) / PRESTIGE_REQ));
+    return g < 0 ? 0 : g;
+  }
+
+  function addJelly(v) {
+    if (!(v > 0) || !isFinite(v)) { return; }
+    state.jelly += v;
+    state.runEarned += v;
+    state.lifetime += v;
+  }
+
+  /* ══════════════════ 저장 / 불러오기 ══════════════════ */
+  function safeNum(v) {
+    return (typeof v === 'number' && isFinite(v) && v > 0) ? v : 0;
+  }
+
+  function save() {
+    try {
+      state.lastSave = Date.now();
+      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    } catch (e) {
+      /* 저장 불가 환경(시크릿 모드 등)에서도 게임은 계속 동작 */
+    }
+  }
+
+  function load() {
+    var raw = null;
+    try {
+      raw = window.localStorage ? window.localStorage.getItem(SAVE_KEY) : null;
+    } catch (e) {
+      raw = null;
+    }
+    if (!raw) { return false; }
+
+    var d = null;
+    try { d = JSON.parse(raw); } catch (e) { return false; }
+    if (!d || typeof d !== 'object') { return false; }
+
+    var s = defaults();
+    s.jelly = safeNum(d.jelly);
+    s.runEarned = safeNum(d.runEarned);
+    s.lifetime = safeNum(d.lifetime);
+    s.taps = Math.floor(safeNum(d.taps));
+    s.bestCombo = Math.floor(safeNum(d.bestCombo));
+    s.feverCount = Math.floor(safeNum(d.feverCount));
+    s.prestiges = Math.floor(safeNum(d.prestiges));
+    s.research = Math.floor(safeNum(d.research));
+    s.fever = Math.min(100, safeNum(d.fever));
+    s.sound = (d.sound !== false);
+    s.lastSave = safeNum(d.lastSave) || Date.now();
+
+    if (d.up && typeof d.up === 'object') {
+      for (var i = 0; i < UPGRADES.length; i++) {
+        var u = UPGRADES[i];
+        s.up[u.id] = Math.min(u.max, Math.floor(safeNum(d.up[u.id])));
+      }
+    }
+    if (d.facs && typeof d.facs === 'object') {
+      for (var j = 0; j < FACILITIES.length; j++) {
+        var f = FACILITIES[j];
+        s.facs[f.id] = Math.floor(safeNum(d.facs[f.id]));
+      }
+    }
+    if (Object.prototype.toString.call(d.ach) === '[object Array]') {
+      for (var k = 0; k < d.ach.length; k++) {
+        var id = d.ach[k];
+        for (var m = 0; m < ACHIEVEMENTS.length; m++) {
+          if (ACHIEVEMENTS[m].id === id && s.ach.indexOf(id) < 0) { s.ach.push(id); }
+        }
+      }
+    }
+    state = s;
+    return true;
+  }
+
+  /* 자리를 비운 동안의 생산 (최대 2시간, 초당 생산량의 50%) */
+  function grantOffline() {
+    var now = Date.now();
+    var elapsed = (now - state.lastSave) / 1000;
+    if (!isFinite(elapsed) || elapsed < 60) { return 0; }
+    var rate = rawCps() * mult();
+    if (rate <= 0) { return 0; }
+    var capped = Math.min(elapsed, 7200);
+    var gain = rate * capped * 0.5;
+    addJelly(gain);
+    return gain;
+  }
+
+  /* ══════════════════ 사운드 ══════════════════ */
+  var actx = null;
+
+  function sfx(kind) {
+    if (!state.sound) { return; }
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) { return; }
+      if (!actx) { actx = new AC(); }
+      if (actx.state === 'suspended' && actx.resume) { actx.resume(); }
+      var t = actx.currentTime;
+
+      function tone(freq, dur, type, vol, delay) {
+        var d = delay || 0;
+        var o = actx.createOscillator();
+        var g = actx.createGain();
+        o.type = type || 'sine';
+        o.frequency.setValueAtTime(freq, t + d);
+        g.gain.setValueAtTime(0.0001, t + d);
+        g.gain.exponentialRampToValueAtTime(vol, t + d + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + d + dur);
+        o.connect(g);
+        g.connect(actx.destination);
+        o.start(t + d);
+        o.stop(t + d + dur + 0.03);
+      }
+
+      if (kind === 'tap') {
+        var base = 420 + Math.min(combo, 30) * 13;
+        tone(base, 0.07, 'triangle', 0.05);
+      } else if (kind === 'buy') {
+        tone(660, 0.08, 'square', 0.03);
+        tone(990, 0.12, 'sine', 0.032, 0.05);
+      } else if (kind === 'fever') {
+        tone(523, 0.16, 'sine', 0.045);
+        tone(659, 0.16, 'sine', 0.045, 0.09);
+        tone(784, 0.30, 'sine', 0.045, 0.18);
+      } else if (kind === 'ach') {
+        tone(880, 0.10, 'sine', 0.045);
+        tone(1174, 0.20, 'sine', 0.038, 0.08);
+      } else if (kind === 'prestige') {
+        tone(392, 0.2, 'sine', 0.05);
+        tone(587, 0.2, 'sine', 0.05, 0.12);
+        tone(784, 0.4, 'sine', 0.05, 0.24);
+      }
+    } catch (e) {
+      /* 오디오 미지원/차단 환경 무시 */
+    }
+  }
+
+  /* ══════════════════ 토스트 / 모달 ══════════════════ */
+  function showToast(text) {
+    var d = document.createElement('div');
+    d.className = 'toast';
+    d.textContent = text;
+    toastsEl.appendChild(d);
+    window.setTimeout(function () {
+      if (d.parentNode) { d.parentNode.removeChild(d); }
+    }, 2600);
+  }
+
+  function openModal(title, bodyHTML, buttons) {
+    modalTitle.textContent = title;
+    modalBody.innerHTML = bodyHTML;
+    modalBtns.innerHTML = '';
+    for (var i = 0; i < buttons.length; i++) {
+      (function (b) {
+        var el = document.createElement('button');
+        el.className = 'mbtn' + (b.kind ? ' ' + b.kind : '');
+        el.textContent = b.label;
+        el.addEventListener('click', function () {
+          if (typeof b.action === 'function') { b.action(); }
+        });
+        modalBtns.appendChild(el);
+      })(buttons[i]);
+    }
+    modalEl.classList.remove('hidden');
+    modalEl.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeModal() {
+    modalEl.classList.add('hidden');
+    modalEl.setAttribute('aria-hidden', 'true');
+  }
+
+  /* ══════════════════ 이펙트(캔버스 파티클) ══════════════════ */
+  var ctx = canvas.getContext('2d');
+  var cvW = 0, cvH = 0, DPR = 1;
+  var particles = [];
+  var PALETTE = ['#e9c6ff', '#b06bff', '#ff6bd6', '#6bffd6', '#ffd76b'];
+
+  function sizeCanvas() {
+    var r = canvas.getBoundingClientRect();
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    cvW = r.width; cvH = r.height;
+    canvas.width = Math.max(1, Math.round(cvW * DPR));
+    canvas.height = Math.max(1, Math.round(cvH * DPR));
+    if (ctx.setTransform) { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); }
+  }
+
+  function addP(p) {
+    if (particles.length > 240) { particles.shift(); }
+    particles.push(p);
+  }
+
+  function burst(x, y, power) {
+    var n = 8 + Math.min(7, Math.floor(combo / 12));
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * Math.PI * 2;
+      var sp = (40 + Math.random() * 150) * power;
+      addP({
+        x: x, y: y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp - 40,
+        g: 300,
+        r: 2 + Math.random() * 3.4,
+        ttl: 0.45 + Math.random() * 0.5,
+        life: 0,
+        c: PALETTE[(Math.random() * PALETTE.length) | 0],
+        a: 0.9,
+        kind: 'dot'
+      });
+    }
+    addP({ x: x, y: y, vx: 0, vy: 0, g: 0, r: 62 * power, ttl: 0.42, life: 0, c: '#d9a6ff', a: 0.85, kind: 'ring' });
+  }
+
+  function drawFx(dt) {
+    if (!ctx) { return; }
+    ctx.clearRect(0, 0, cvW, cvH);
+    if (!particles.length) { return; }
+    ctx.globalCompositeOperation = 'lighter';
+    for (var i = particles.length - 1; i >= 0; i--) {
+      var p = particles[i];
+      p.life += dt;
+      if (p.life >= p.ttl) { particles.splice(i, 1); continue; }
+      p.vy += p.g * dt;
+      p.vx *= (1 - Math.min(0.9, 1.9 * dt));
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      var k = 1 - p.life / p.ttl;
+      ctx.globalAlpha = k * p.a;
+      if (p.kind === 'ring') {
+        ctx.strokeStyle = p.c;
+        ctx.lineWidth = 1.5 + 2.5 * k;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, Math.max(2, p.r * (1.25 - k)), 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = p.c;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, Math.max(0.6, p.r * (0.35 + k * 0.65)), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  function spawnFloat(x, y, value) {
+    var el = document.createElement('span');
+    el.className = 'float';
+    if (feverOn()) { el.classList.add('hot'); }
+    if (value >= 1000) { el.classList.add('crit'); }
+    el.textContent = '+' + fmt(value);
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    el.addEventListener('animationend', function () {
+      if (el.parentNode) { el.parentNode.removeChild(el); }
+    });
+    floatsEl.appendChild(el);
+    window.setTimeout(function () {
+      if (el.parentNode) { el.parentNode.removeChild(el); }
+    }, 1400);
+  }
+
+  function squish() {
+    orb.classList.remove('pop');
+    /* 강제 리플로우로 애니메이션 재시작 */
+    void orb.offsetWidth;
+    orb.classList.add('pop');
+  }
+
+  orb.addEventListener('animationend', function (e) {
+    if (e.animationName === 'pop') { orb.classList.remove('pop'); }
+  });
+
+  /* ══════════════════ 탭 ══════════════════ */
+  function doTap(clientX, clientY) {
+    var now = performance.now();
+    if (now - lastTapAt < COMBO_WINDOW) {
+      combo = Math.min(combo + 1, 999);
+    } else {
+      combo = 0;
+    }
+    lastTapAt = now;
+    if (combo > state.bestCombo) { state.bestCombo = combo; }
+
+    var gain = tapGain();
+    addJelly(gain);
+    state.taps++;
+
+    if (!feverOn()) {
+      state.fever = Math.min(100, state.fever + 1.7);
+      if (state.fever >= 100) { startFever(); }
+    }
+
+    var sr = stage.getBoundingClientRect();
+    var x = clientX - sr.left;
+    var y = clientY - sr.top;
+    spawnFloat(x, y, gain);
+    burst(x, y, feverOn() ? 1.35 : 1);
+    squish();
+    sfx('tap');
+
+    if (hintEl && !hintEl.classList.contains('gone')) { hintEl.classList.add('gone'); }
+    elJellyBox.classList.remove('bump');
+    void elJellyBox.offsetWidth;
+    elJellyBox.classList.add('bump');
+
+    /* 탭 즉시 숫자/게이지 반영 (다음 프레임 갱신을 기다리지 않도록) */
+    updateHud();
+  }
+
+  function onPointerDown(e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) { return; }
+    if (e.cancelable) { e.preventDefault(); }
+    doTap(e.clientX, e.clientY);
+  }
+
+  /* 포인터 지원 여부에 따라 이벤트 연결 */
+  if (window.PointerEvent) {
+    orbWrap.addEventListener('pointerdown', onPointerDown, { passive: false });
+  } else {
+    orbWrap.addEventListener('touchstart', function (e) {
+      if (e.cancelable) { e.preventDefault(); }
+      var t = e.changedTouches[0];
+      if (t) { doTap(t.clientX, t.clientY); }
+    }, { passive: false });
+    orbWrap.addEventListener('mousedown', function (e) {
+      if (e.button !== 0) { return; }
+      doTap(e.clientX, e.clientY);
+    });
+  }
+
+  /* 스페이스/엔터로도 탭 가능 */
+  orb.addEventListener('keydown', function (e) {
+    if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault();
+      var r = orb.getBoundingClientRect();
+      doTap(r.left + r.width / 2, r.top + r.height / 2);
+    }
+  });
+
+  /* 제스처 확대/스크롤 차단 */
+  document.addEventListener('gesturestart', function (e) { e.preventDefault(); }, { passive: false });
+  document.addEventListener('dblclick', function (e) { e.preventDefault(); }, { passive: false });
+
+  /* ══════════════════ 피버 ══════════════════ */
+  function startFever() {
+    feverEnd = performance.now() + FEVER_MS;
+    state.fever = 100;
+    state.feverCount++;
+    document.body.classList.add('fever');
+    showToast('🔥 피버 타임! ' + (FEVER_MS / 1000) + '초간 x' + FEVER_MULT);
+    sfx('fever');
+    var sr = stage.getBoundingClientRect();
+    for (var i = 0; i < 5; i++) {
+      burst(sr.width / 2 + (Math.random() - 0.5) * 140,
+            sr.height / 2 + (Math.random() - 0.5) * 100, 1.6);
+    }
+  }
+
+  /* ══════════════════ 상점 ══════════════════ */
+  var rowRefs = {};
+
+  function makeFacRow(f) {
+    var row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'row';
+    row.innerHTML =
+      '<span class="ico">' + f.emoji + '</span>' +
+      '<span class="mid">' +
+        '<span class="nm">' + f.name + '</span>' +
+        '<span class="sub"><b class="own">0</b>개 · 초당 <b class="each">0</b> · ' + f.desc + '</span>' +
+      '</span>' +
+      '<span class="buy">' +
+        '<span class="price">0</span>' +
+        '<span class="amt">+1</span>' +
+      '</span>';
+    row.addEventListener('click', function () { buyFacility(f, row); });
+    rowRefs[f.id] = {
+      row: row,
+      own: row.querySelector('.own'),
+      each: row.querySelector('.each'),
+      price: row.querySelector('.price'),
+      amt: row.querySelector('.amt')
+    };
+    return row;
+  }
+
+  function buyFacility(f, row) {
+    var owned = facCount(f.id);
+    var k;
+    if (qty === 'max') {
+      k = maxAfford(f.cost, f.growth, owned, state.jelly);
+      if (k < 1) { k = 0; }
+    } else {
+      k = qty;
+    }
+    if (k <= 0) {
+      row.classList.remove('flash');
+      void row.offsetWidth;
+      row.classList.add('flash');
+      return;
+    }
+    var cost = costMany(f.cost, f.growth, owned, k);
+    if (!isFinite(cost) || state.jelly < cost) { return; }
+    state.jelly -= cost;
+    state.facs[f.id] = owned + k;
+    sfx('buy');
+    row.classList.remove('flash');
+    void row.offsetWidth;
+    row.classList.add('flash');
+    updateHud();
+    updateRows();
+  }
+
+  function upgradeLocked(u) {
+    if (!u.req) { return null; }
+    var lvl = state.up[u.req.id] || 0;
+    if (lvl >= u.req.lvl) { return null; }
+    var target = null;
+    for (var i = 0; i < UPGRADES.length; i++) {
+      if (UPGRADES[i].id === u.req.id) { target = UPGRADES[i]; }
+    }
+    return (target ? target.name : '선행 강화') + ' Lv.' + u.req.lvl + ' 필요';
+  }
+
+  function makeUpRow(u) {
+    var row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'row';
+    row.innerHTML =
+      '<span class="ico">' + u.emoji + '</span>' +
+      '<span class="mid">' +
+        '<span class="nm">' + u.name + '<span class="lvl">Lv.<b class="lv">0</b></span></span>' +
+        '<span class="sub">' + u.desc + '</span>' +
+      '</span>' +
+      '<span class="buy">' +
+        '<span class="price">0</span>' +
+        '<span class="amt">+1</span>' +
+      '</span>';
+    row.addEventListener('click', function () { buyUpgrade(u, row); });
+    rowRefs['up_' + u.id] = {
+      row: row,
+      lv: row.querySelector('.lv'),
+      price: row.querySelector('.price'),
+      amt: row.querySelector('.amt'),
+      sub: row.querySelector('.sub')
+    };
+    return row;
+  }
+
+  function buyUpgrade(u, row) {
+    if (upgradeLocked(u)) { return; }
+    var lvl = state.up[u.id] || 0;
+    if (lvl >= u.max) { return; }
+    var cost = costOne(u.cost, u.growth, lvl);
+    if (state.jelly < cost) {
+      row.classList.remove('flash');
+      void row.offsetWidth;
+      row.classList.add('flash');
+      return;
+    }
+    state.jelly -= cost;
+    state.up[u.id] = lvl + 1;
+    sfx('buy');
+    row.classList.remove('flash');
+    void row.offsetWidth;
+    row.classList.add('flash');
+    updateHud();
+    updateRows();
+  }
+
+  function buildShop() {
+    listEl.innerHTML = '';
+    rowRefs = {};
+    var i;
+    if (currentTab === 'fac') {
+      for (i = 0; i < FACILITIES.length; i++) { listEl.appendChild(makeFacRow(FACILITIES[i])); }
+    } else if (currentTab === 'up') {
+      for (i = 0; i < UPGRADES.length; i++) { listEl.appendChild(makeUpRow(UPGRADES[i])); }
+    } else if (currentTab === 'pres') {
+      buildPrestige();
+    } else if (currentTab === 'ach') {
+      buildAch();
+    }
+    updateRows();
+  }
+
+  /* ── 환생 탭 ── */
+  var presRefs = null;
+
+  function buildPrestige() {
+    var g = prestigeGain();
+    var pct = Math.min(100, (state.runEarned / PRESTIGE_REQ) * 100);
+    var wrap = document.createElement('div');
+    wrap.style.display = 'flex';
+    wrap.style.flexDirection = 'column';
+    wrap.style.gap = '8px';
+    wrap.innerHTML =
+      '<div class="pcard">' +
+        '<div class="ptitle">🌀 환생 · 연구 재시작</div>' +
+        '<p class="pdesc">이번 런에서 <b class="prun">0</b> / <b>' + fmt(PRESTIGE_REQ) + '</b> 젤리</p>' +
+        '<div class="pbar"><i class="pfill" style="width:' + pct.toFixed(1) + '%"></i></div>' +
+        '<p class="pdesc">연구 포인트 1개당 <b>+15%</b> 영구 배율.<br>지금 환생하면 <b class="pgain">+' + g + '</b> 포인트 (보유 <b class="phave">' + state.research + '</b>)</p>' +
+        '<button class="pbtn presBtn"' + (g < 1 ? ' disabled' : '') + '>' +
+          (g < 1 ? '아직 젤리가 부족해요' : '환생하기 (+' + g + ')') +
+        '</button>' +
+      '</div>' +
+      '<div class="pnote">환생하면 젤리 · 설비 · 강화가 초기화됩니다. 업적과 연구 포인트, 누적 기록은 그대로 남아요.</div>' +
+      '<div class="pstat">' +
+        '<div><span>누적 획득</span><b>' + fmt(state.lifetime) + '</b></div>' +
+        '<div><span>총 탭 수</span><b>' + fmt(state.taps) + '</b></div>' +
+        '<div><span>최고 콤보</span><b>' + fmt(state.bestCombo) + '</b></div>' +
+        '<div><span>환생 횟수</span><b>' + fmt(state.prestiges) + '</b></div>' +
+      '</div>';
+    listEl.appendChild(wrap);
+
+    presRefs = {
+      run: wrap.querySelector('.prun'),
+      fill: wrap.querySelector('.pfill'),
+      gain: wrap.querySelector('.pgain'),
+      have: wrap.querySelector('.phave'),
+      btn: wrap.querySelector('.presBtn')
+    };
+    if (presRefs.btn) {
+      presRefs.btn.addEventListener('click', confirmPrestige);
+    }
+    updatePrestige();
+  }
+
+  function updatePrestige() {
+    if (!presRefs) { return; }
+    var g = prestigeGain();
+    var pct = Math.min(100, (state.runEarned / PRESTIGE_REQ) * 100);
+    if (presRefs.run) { presRefs.run.textContent = fmt(state.runEarned); }
+    if (presRefs.fill) { presRefs.fill.style.width = pct.toFixed(1) + '%'; }
+    if (presRefs.gain) { presRefs.gain.textContent = '+' + g; }
+    if (presRefs.have) { presRefs.have.textContent = String(state.research); }
+    if (presRefs.btn) {
+      presRefs.btn.disabled = g < 1;
+      presRefs.btn.textContent = g < 1 ? '아직 젤리가 부족해요' : '환생하기 (+' + g + ')';
+    }
+  }
+
+  function confirmPrestige() {
+    var g = prestigeGain();
+    if (g < 1) { return; }
+    openModal('🌀 환생할까요?',
+      '연구 포인트 <b>+' + g + '</b>를 얻는 대신<br>' +
+      '젤리, 설비, 강화가 모두 초기화돼요.<br>' +
+      '<span class="dim">업적 · 누적 기록 · 연구 포인트는 유지됩니다.</span>',
+      [
+        { label: '취소', kind: '', action: closeModal },
+        { label: '환생!', kind: 'primary', action: function () { closeModal(); doPrestige(); } }
+      ]);
+  }
+
+  function doPrestige() {
+    var g = prestigeGain();
+    if (g < 1) { return; }
+    state.research += g;
+    state.prestiges++;
+    state.jelly = 0;
+    state.runEarned = 0;
+    state.fever = 0;
+    for (var i = 0; i < UPGRADES.length; i++) { state.up[UPGRADES[i].id] = 0; }
+    for (var j = 0; j < FACILITIES.length; j++) { state.facs[FACILITIES[j].id] = 0; }
+    combo = 0;
+    feverEnd = 0;
+    document.body.classList.remove('fever');
+    sfx('prestige');
+    showToast('🌀 환생 완료! 연구 포인트 +' + g);
+    buildShop();
+    updateHud();
+    save();
+  }
+
+  /* ── 업적 탭 ── */
+  function buildAch() {
+    var wrap = document.createElement('div');
+    wrap.style.display = 'flex';
+    wrap.style.flexDirection = 'column';
+    wrap.style.gap = '8px';
+
+    var head = document.createElement('div');
+    head.className = 'achhead';
+    head.innerHTML = '<span>달성한 업적</span><span><b>' + state.ach.length + '</b> / ' + ACHIEVEMENTS.length +
+      ' · 전체 생산 +' + (state.ach.length * 2) + '%</span>';
+    wrap.appendChild(head);
+
+    var grid = document.createElement('div');
+    grid.className = 'achgrid';
+    for (var i = 0; i < ACHIEVEMENTS.length; i++) {
+      var a = ACHIEVEMENTS[i];
+      var on = state.ach.indexOf(a.id) >= 0;
+      var b = document.createElement('div');
+      b.className = 'badge' + (on ? ' on' : '');
+      b.innerHTML = '<span class="e">' + a.emoji + '</span>' +
+        '<span class="txt"><span class="bn">' + (on ? a.name : '???') + '</span>' +
+        '<span class="bd">' + a.desc + '</span></span>';
+      grid.appendChild(b);
+    }
+    wrap.appendChild(grid);
+    listEl.appendChild(wrap);
+  }
+
+  /* ── 행 상태 갱신 ── */
+  function updateRows() {
+    var i;
+    if (currentTab === 'fac') {
+      for (i = 0; i < FACILITIES.length; i++) {
+        var f = FACILITIES[i];
+        var r = rowRefs[f.id];
+        if (!r) { continue; }
+        var owned = facCount(f.id);
+        var k;
+        if (qty === 'max') {
+          k = maxAfford(f.cost, f.growth, owned, state.jelly);
+          if (k < 1) { k = 1; }
+        } else {
+          k = qty;
+        }
+        var cost = costMany(f.cost, f.growth, owned, k);
+        var can = isFinite(cost) && state.jelly >= cost;
+
+        r.own.textContent = String(owned);
+        r.each.textContent = fmt(f.cps * mult());
+        r.price.textContent = fmt(cost);
+        r.amt.textContent = '+' + k;
+        if (can) { r.row.classList.add('can'); r.row.classList.remove('off'); }
+        else { r.row.classList.remove('can'); r.row.classList.add('off'); }
+      }
+    } else if (currentTab === 'up') {
+      for (i = 0; i < UPGRADES.length; i++) {
+        var u = UPGRADES[i];
+        var ur = rowRefs['up_' + u.id];
+        if (!ur) { continue; }
+        var lvl = state.up[u.id] || 0;
+        var lockMsg = upgradeLocked(u);
+        var price;
+        var canU;
+
+        if (lockMsg) {
+          price = { text: lockMsg, locked: true };
+          canU = false;
+        } else if (lvl >= u.max) {
+          price = { text: '최대', locked: true };
+          canU = false;
+        } else {
+          var c = costOne(u.cost, u.growth, lvl);
+          price = { text: fmt(c), locked: false };
+          canU = state.jelly >= c;
+        }
+
+        ur.lv.textContent = String(lvl);
+        if (price.locked) {
+          ur.price.textContent = price.text;
+          ur.price.style.fontSize = '10px';
+          ur.price.style.color = '#8b79ab';
+          ur.amt.textContent = '';
+        } else {
+          ur.price.textContent = price.text;
+          ur.price.style.fontSize = '';
+          ur.price.style.color = '';
+          ur.amt.textContent = 'Lv.' + lvl + ' → ' + (lvl + 1);
+        }
+        if (canU) { ur.row.classList.add('can'); ur.row.classList.remove('off'); }
+        else { ur.row.classList.remove('can'); ur.row.classList.add('off'); }
+      }
+    } else if (currentTab === 'pres') {
+      updatePrestige();
+    }
+  }
+
+  /* ══════════════════ 업적 ══════════════════ */
+  function checkAch() {
+    for (var i = 0; i < ACHIEVEMENTS.length; i++) {
+      var a = ACHIEVEMENTS[i];
+      if (state.ach.indexOf(a.id) >= 0) { continue; }
+      var ok = false;
+      try { ok = a.test(state); } catch (e) { ok = false; }
+      if (ok) {
+        state.ach.push(a.id);
+        showToast(a.emoji + ' 업적 달성 · ' + a.name);
+        sfx('ach');
+        if (currentTab === 'ach') { buildShop(); }
+      }
+    }
+  }
+
+  /* ══════════════════ HUD ══════════════════ */
+  function updateHud() {
+    elJellyVal.textContent = fmt(state.jelly);
+    elCpsVal.textContent = fmt(cps());
+    elMultVal.textContent = fmtMult(mult());
+
+    var f = Math.max(0, Math.min(100, state.fever));
+    feverFill.style.width = f.toFixed(1) + '%';
+
+    if (feverOn()) {
+      var left = Math.max(0, (feverEnd - performance.now()) / 1000);
+      feverTxt.textContent = '🔥 피버 타임 x' + FEVER_MULT + ' · ' + left.toFixed(1) + '초';
+      comboTxt.classList.add('hot');
+      comboHint.textContent = '지금이 기회!';
+    } else {
+      feverTxt.textContent = '피버 게이지 ' + Math.floor(f) + '%';
+      comboTxt.classList.remove('hot');
+      comboHint.textContent = combo >= 5 ? '콤보 유지 중!' : '연타할수록 강해져요';
+    }
+
+    if (combo > 0) {
+      comboTxt.textContent = '콤보 ' + combo + ' · ' + fmtMult(comboMult());
+    } else {
+      comboTxt.textContent = '콤보 x1.00';
+    }
+  }
+
+  /* ══════════════════ 메인 루프 ══════════════════ */
+  var lastFrame = performance.now();
+  var hudAcc = 0;
+  var achAcc = 0;
+  var saveAcc = 0;
+
+  function loop(t) {
+    window.requestAnimationFrame(loop);
+
+    var dt = (t - lastFrame) / 1000;
+    lastFrame = t;
+    if (!isFinite(dt) || dt < 0) { dt = 0; }
+    if (dt > 0.5) { dt = 0.5; }
+
+    var gain = cps() * dt;
+    if (gain > 0) { addJelly(gain); }
+
+    if (combo > 0 && t - lastTapAt > COMBO_WINDOW) { combo = 0; }
+
+    if (feverEnd) {
+      if (t >= feverEnd) {
+        feverEnd = 0;
+        state.fever = 0;
+        document.body.classList.remove('fever');
+      } else {
+        state.fever = Math.max(0, ((feverEnd - t) / FEVER_MS) * 100);
+      }
+    }
+
+    drawFx(dt);
+
+    hudAcc += dt;
+    if (hudAcc >= 0.07) {
+      hudAcc = 0;
+      updateHud();
+      updateRows();
+    }
+
+    achAcc += dt;
+    if (achAcc >= 0.35) {
+      achAcc = 0;
+      checkAch();
+    }
+
+    saveAcc += dt;
+    if (saveAcc >= SAVE_EVERY_MS / 1000) {
+      saveAcc = 0;
+      save();
+    }
+  }
+
+  /* ══════════════════ 탭 전환 / 구매 수량 ══════════════════ */
+  var tabs = document.querySelectorAll('.tab');
+  for (var ti = 0; ti < tabs.length; ti++) {
+    (function (btn) {
+      btn.addEventListener('click', function () {
+        currentTab = btn.getAttribute('data-tab');
+        for (var i = 0; i < tabs.length; i++) {
+          tabs[i].classList.remove('active');
+        }
+        btn.classList.add('active');
+        qtyBar.classList.toggle('hidden', currentTab !== 'fac');
+        listWrap.scrollTop = 0;
+        buildShop();
+      });
+    })(tabs[ti]);
+  }
+
+  var qbtns = document.querySelectorAll('.qbtn');
+  for (var qi = 0; qi < qbtns.length; qi++) {
+    (function (btn) {
+      btn.addEventListener('click', function () {
+        var v = btn.getAttribute('data-q');
+        qty = (v === 'max') ? 'max' : parseInt(v, 10);
+        for (var i = 0; i < qbtns.length; i++) {
+          qbtns[i].classList.remove('on');
+        }
+        btn.classList.add('on');
+        updateRows();
+      });
+    })(qbtns[qi]);
+  }
+
+  /* ══════════════════ 설정 / 초기화 ══════════════════ */
+  function openSettings() {
+    var s = state.sound;
+    openModal('⚙️ 설정',
+      '<div class="rowline"><span>효과음</span><button class="switch ' + (s ? 'on' : '') + '" id="sndBtn">' + (s ? '켜짐' : '꺼짐') + '</button></div>' +
+      '<div class="rowline"><span>누적 획득</span><b>' + fmt(state.lifetime) + '</b></div>' +
+      '<div class="rowline"><span>총 탭 수</span><b>' + fmt(state.taps) + '</b></div>' +
+      '<div class="rowline"><span>연구 포인트</span><b>' + fmt(state.research) + '</b></div>' +
+      '<p class="mnote">게임은 자동으로 저장돼요. 사파리에서 인터넷 기록을 지우면 저장된 데이터도 사라집니다.</p>',
+      [
+        { label: '초기화', kind: 'danger', action: openResetConfirm },
+        { label: '닫기', kind: 'primary', action: closeModal }
+      ]);
+
+    var sb = document.getElementById('sndBtn');
+    if (sb) {
+      sb.addEventListener('click', function () {
+        state.sound = !state.sound;
+        save();
+        if (state.sound) { sfx('buy'); }
+        openSettings();
+      });
+    }
+  }
+
+  function openResetConfirm() {
+    openModal('⚠️ 정말 초기화할까요?',
+      '젤리, 설비, 강화, 업적, 연구 포인트까지<br><b>모든 기록이 사라집니다.</b><br>' +
+      '<span class="dim">이 작업은 되돌릴 수 없어요.</span>',
+      [
+        { label: '취소', kind: '', action: openSettings },
+        { label: '초기화', kind: 'danger', action: resetGame }
+      ]);
+  }
+
+  function resetGame() {
+    try {
+      window.localStorage.removeItem(SAVE_KEY);
+    } catch (e) { /* 무시 */ }
+    state = defaults();
+    combo = 0;
+    feverEnd = 0;
+    document.body.classList.remove('fever');
+    closeModal();
+    buildShop();
+    updateHud();
+    save();
+    showToast('🔄 처음부터 다시 시작!');
+  }
+
+  $('gear').addEventListener('click', openSettings);
+
+  modalEl.addEventListener('click', function (e) {
+    if (e.target === modalEl) { closeModal(); }
+  });
+
+  /* ══════════════════ 수명주기 ══════════════════ */
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      save();
+    } else {
+      var gain = grantOffline();
+      if (gain > 0) {
+        showToast('💤 자리를 비운 동안 +' + fmt(gain));
+      }
+      var f = Math.max(0, Math.min(100, state.fever));
+      if (f >= 100 && !feverOn()) { state.fever = 0; }
+      lastFrame = performance.now();
+      save();
+    }
+  });
+
+  window.addEventListener('pagehide', save);
+  window.addEventListener('beforeunload', save);
+  window.addEventListener('resize', function () {
+    sizeCanvas();
+  });
+  window.addEventListener('orientationchange', function () {
+    window.setTimeout(sizeCanvas, 200);
+  });
+
+  /* ══════════════════ 시작 ══════════════════ */
+  (function init() {
+    var hadSave = load();
+    sizeCanvas();
+
+    var offline = 0;
+    if (hadSave) { offline = grantOffline(); }
+
+    buildShop();
+    updateHud();
+    checkAch();
+
+    if (offline > 0) {
+      openModal('💤 자리를 비운 동안',
+        '젤리 <b>' + fmt(offline) + '개</b>를 채취했어요.<br>' +
+        '<span class="dim">초당 생산량의 50% · 최대 2시간까지 인정</span>',
+        [{ label: '확인', kind: 'primary', action: closeModal }]);
+    } else if (!hadSave) {
+      window.setTimeout(function () { showToast('🍮 젤리를 눌러 연구를 시작해요!'); }, 500);
+    }
+
+    var f = Math.max(0, Math.min(100, state.fever));
+    if (f >= 100) { state.fever = 0; }
+
+    window.requestAnimationFrame(loop);
+    window.setTimeout(sizeCanvas, 300);
+  })();
+
+})();
+</script>
+</body>
+</html>
